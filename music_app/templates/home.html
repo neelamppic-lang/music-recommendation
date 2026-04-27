@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<body style="background: linear-gradient(to right, #1e3c72, #2a5298);"></body>
+<div class="container mt-4">
+
+    <h1 class="text-cente text-white fw-bold mb-4">🎵 Music Recommendation System</h1>
+
+    <!-- Search -->
+    <form method="GET" class="mb-4 text-center">
+    <input type="text" name="q" placeholder="🔍 Search song..."
+        class="form-control mb-2 shadow-sm">
+
+    <input type="text" name="genre" placeholder="🎼 Filter by genre"
+        class="form-control mb-2 shadow-sm">
+
+    <button type="submit" class="btn btn-light px-4 fw-bold">Search</button>
+
+</form>
+
+    <!-- Songs -->
+    <div class="row">
+
+        {% for song in songs %}
+        <div class="col-md-3">
+            <div class="card p-3 m-3 shadow-lg border-0" style="border-radius:15px;">
+
+                <!-- Image -->
+                {% if song.image %}
+                    <img src="{{ song.image.url }}" 
+                        class="img-fluid mb-2"
+                        style="height:150px; object-fit:cover; border-radius:10px; transition:0.3s;"
+                        onmouseover="this.style.transform='scale(1.05)'"
+                        onmouseout="this.style.transform='scale(1)'">
+                {% endif %}
+
+                <!-- Details -->
+                <h5>{{ song.title }}</h5>
+                <p>{{ song.artist }}</p>
+                <p>{{ song.genre }}</p>
+
+                <!-- Audio -->
+                {% if song.audio_file %}
+                    <audio controls class="w-100 mb-2">
+                        <source src="{{ song.audio_file.url }}" type="audio/mpeg">
+                    </audio>
+                {% endif %}
+
+                <!-- Recommend -->
+                <form action="{% url 'recommend' song.id %}" method="GET" class="mb-1">
+                    <button type="submit" class="btn btn-info w-100 mb-1">Recommend</button>
+                </form>
+
+                {% if user.is_authenticated %}
+
+                <!-- Like -->
+                <form action="{% url 'like_song' song.id %}" method="POST" class="mb-1">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger w-100 mb-1">❤️ Like</button>
+                </form>
+
+                <!-- Playlist -->
+                <form action="{% url 'add_to_playlist' song.id %}" method="POST" class="mb-1">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-warning w-100 mb-1">➕ Playlist</button>
+                </form>
+
+                <button onclick="startVoice('{{ song.title }}')" class="btn btn-secondary w-100">
+                    🎤 Speak
+                </button>
+
+                {% else %}
+                <a href="{% url 'login' %}" class="btn btn-secondary w-100">
+                    Login to Like
+                </a>
+                {% endif %}
+
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

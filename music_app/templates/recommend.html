@@ -1,0 +1,18 @@
+<h2>Recommendations  for: {{ song.title }}</h2>
+
+{% for song in songs %}
+    <div style="border:1px solid black; margin:10px; padding:10px;">
+        
+        <img src="{{ song.image.url }}" width="120"><br>
+        
+        <h3>{{ song.title }}</h3>
+        <p>{{ song.artist }}</p>
+
+        <audio controls>
+            <source src="{{ song.audio_file.url }}" type="audio/mpeg">
+        </audio>
+
+    </div>
+{% empty %}
+    <p>No recommendations found 😢</p>
+{% endfor %}
